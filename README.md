@@ -23,7 +23,7 @@ On Windows use `ChatDnD.exe` as the output name:
 go build -trimpath -o ChatDnD.exe .
 ```
 
-CI (`.github/workflows/build.yml`) builds and vets on Windows amd64, Linux amd64, macOS arm64, and cross-builds macOS amd64; every run uploads workflow artifacts, and a `v*` tag additionally publishes a GitHub Release with the four binaries attached. Release assets are named `ChatDnD-<os>-<arch>` (`ChatDnD-windows-amd64.exe` on Windows).
+CI (`.github/workflows/build.yml`) builds, vets and tests on Windows amd64 and Linux amd64, and cross-builds the macOS arm64/amd64 pair on Linux (no cgo, so no macOS runner is needed); every run uploads workflow artifacts, and a `v*` tag additionally publishes a GitHub Release with the four binaries attached. Release assets are named `ChatDnD-<os>-<arch>` (`ChatDnD-windows-amd64.exe` on Windows).
 
 ## Run
 

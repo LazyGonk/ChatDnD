@@ -26,31 +26,31 @@ jobs:
           - name: windows / amd64
             os: windows-latest
             goos: windows
-            goarch: amd64
+            goarchs: amd64
+            asset_prefix: ChatDnD-windows
+            asset_ext: .exe
+            verify: true
             artifact: ChatDnD-windows-amd64
-            asset: ChatDnD-windows-amd64.exe
-            native: true
           - name: linux / amd64
             os: ubuntu-latest
             goos: linux
-            goarch: amd64
+            goarchs: amd64
+            asset_prefix: ChatDnD-linux
+            asset_ext: ""
+            verify: true
             artifact: ChatDnD-linux-amd64
-            asset: ChatDnD-linux-amd64
-            native: true
-          - name: macos / arm64
-            os: macos-latest
-            goos: darwin
-            goarch: arm64
-            artifact: ChatDnD-macos-arm64
-            asset: ChatDnD-macos-arm64
-            native: true
-          - name: macos / amd64 (cross)
+          # macOS binaries are cross-built on Linux: the project has no cgo, and
+          # the only OS split is windows vs !windows, so a scarce Apple-hosted
+          # runner would add queue time without adding coverage. Cross-built
+          # binaries cannot run on the host, so they are built but not verified.
+          - name: macos / arm64 + amd64 (cross)
             os: ubuntu-latest
             goos: darwin
-            goarch: amd64
-            artifact: ChatDnD-macos-amd64
-            asset: ChatDnD-macos-amd64
-            native: false
+            goarchs: arm64 amd64
+            asset_prefix: ChatDnD-macos
+            asset_ext: ""
+            verify: false
+            artifact: ChatDnD-macos
 
     env:
       CGO_ENABLED: "0"
@@ -65,14 +65,15 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # GOOS is the target platform, so cross entries are still typechecked and
+      # vetted for darwin. Tests below run on the host and stay GOOS-free.
       - name: Vet
         shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
         run: go vet ./...
 
-      # Only run tests on runners matching the target platform. Cross-compiled
-      # test binaries cannot execute on the host (exec format error).
       - name: Test
-        if: matrix.native
         shell: bash
         run: go test ./...
 
@@ -80,19 +81,26 @@ jobs:
         shell: bash
         env:
           GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
         run: |
           mkdir -p dist
           ldflags="-s -w"
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             ldflags="$ldflags -X main.version=${GITHUB_REF_NAME#v}"
           fi
-          go build -trimpath -ldflags "$ldflags" -o "dist/${{ matrix.asset }}" .
+          for arch in ${{ matrix.goarchs }}; do
+            out="dist/${{ matrix.asset_prefix }}-${arch}${{ matrix.asset_ext }}"
+            GOARCH="$arch" go build -trimpath -ldflags "$ldflags" -o "$out" .
+          done
+          ls -l dist
 
       - name: Verify version
-        if: matrix.native
+        if: matrix.verify
         shell: bash
-        run: ./dist/${{ matrix.asset }} -version
+        run: |
+          host_arch=$(go env GOARCH)
+          bin="dist/${{ matrix.asset_prefix }}-${host_arch}${{ matrix.asset_ext }}"
+          echo "checking $bin"
+          "$bin" -version
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
@@ -100,7 +108,7 @@ jobs:
           name: ${{ matrix.artifact }}
           if-no-files-found: error
           path: |
-            dist/${{ matrix.asset }}
+            dist/*
             config.example.json
             prompt.txt
             README.md
