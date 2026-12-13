@@ -12,7 +12,9 @@
   "allow_commands": false,
   "command_timeout_seconds": 30,
   "max_tool_rounds": 6,
-  "shell": "cmd",
+  "request_timeout_seconds": 300,
+  "max_history_chars": 120000,
+  "shell": "",
 
   "style": "color",
   "width": 78,
