@@ -54,8 +54,6 @@ jobs:
 
     env:
       CGO_ENABLED: "0"
-      GOOS: ${{ matrix.goos }}
-      GOARCH: ${{ matrix.goarch }}
 
     steps:
       - name: Checkout
@@ -71,12 +69,18 @@ jobs:
         shell: bash
         run: go vet ./...
 
+      # Only run tests on runners matching the target platform. Cross-compiled
+      # test binaries cannot execute on the host (exec format error).
       - name: Test
+        if: matrix.native
         shell: bash
         run: go test ./...
 
       - name: Build
         shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
         run: |
           mkdir -p dist
           ldflags="-s -w"
