@@ -132,15 +132,21 @@ jobs:
           find artifacts -type f -name 'ChatDnD-*' -exec cp {} release/ \;
           ls -l release
 
+      # gh resolves the repository from a git remote, but this job has no
+      # checkout. Passing --repo supplies it and, importantly, skips gh's local
+      # git tag lookup in `release create`, which is what fails with
+      # "fatal: not a git repository".
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" release/* --clobber
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --repo "$REPO" --clobber
           else
             gh release create "$TAG" release/* \
+              --repo "$REPO" \
               --title "$TAG" \
               --generate-notes \
               --verify-tag
