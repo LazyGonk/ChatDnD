@@ -1,0 +1,21 @@
+{
+  "base_url": "https://api.mistral.ai/v1",
+  "api_key": "REPLACE_WITH_YOUR_KEY",
+  "model": "mistral-large-latest",
+  "temperature": 0.7,
+  "max_tokens": 800,
+
+  "system_prompt_file": "prompt.txt",
+  "require_roll": true,
+
+  "allow_dice": true,
+  "allow_commands": false,
+  "command_timeout_seconds": 30,
+  "max_tool_rounds": 6,
+  "shell": "cmd",
+
+  "style": "color",
+  "width": 78,
+
+  "history_file": "history.json"
+}

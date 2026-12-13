@@ -1,0 +1,25 @@
+# Environment / local overrides
+.env
+.env.*
+!.env.example
+*.local
+config.json
+!config.example.json
+
+# Build artifacts
+*.exe
+
+# Coverage and temp files
+coverage/
+tmp/
+temp/
+*.tmp
+history.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories and files
+*.code-workspace
+.vscode/*
